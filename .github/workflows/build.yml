@@ -73,6 +73,8 @@ jobs:
 
   deploy:   # 發佈要獨立一個步驟，GitHub 才找得到上一步打包好的網頁
     needs: build
+    # 排程更新時測試是「跳過」，GitHub 預設會連發佈一起跳過，所以要明講：建置成功就發佈
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

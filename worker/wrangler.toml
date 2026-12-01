@@ -6,6 +6,12 @@ compatibility_date = "2025-09-01"
 [vars]
 GH_REPO = "steve-chu/stock"
 WORKFLOW = "ondemand.yml"
+DAILY_WORKFLOW = "build.yml"
+
+# 每個交易日傍晚準時叫 GitHub 跑「每日更新」（UTC 時間；台灣 18:45、20:15、22:15）
+# GitHub 自己的排程常常延遲好幾小時或漏跑，這裡當主要的鬧鐘，GitHub 排程當備援
+[triggers]
+crons = ["45 10 * * 1-5", "15 12 * * 1-5", "15 14 * * 1-5"]
 
 [[durable_objects.bindings]]
 name = "RELAY"

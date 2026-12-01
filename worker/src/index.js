@@ -22,11 +22,24 @@ const CORS = {
 };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
 
+export async function dispatchDaily(env) {
+  const r = await fetch(`https://api.github.com/repos/${env.GH_REPO}/actions/workflows/${env.DAILY_WORKFLOW || 'build.yml'}/dispatches`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.GH_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'stock-relay', 'X-GitHub-Api-Version': '2022-11-28' },
+    body: JSON.stringify({ ref: 'main' }),
+  });
+  if (r.status !== 204) throw new Error(`叫不起每日更新：${r.status} ${(await r.text()).slice(0, 200)}`);
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const stub = env.RELAY.get(env.RELAY.idFromName('main'));
     return stub.fetch(req);
+  },
+  // 定時：每個交易日傍晚叫 GitHub 跑每日更新
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(dispatchDaily(env));
   },
 };
 

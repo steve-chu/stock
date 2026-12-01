@@ -108,5 +108,6 @@ Settings → Secrets and variables → Actions → **New repository secret**
 | 手機畫面 | iPhone 尺寸的 Chromium 和 Safari（WebKit）實際點：清單、個股、三種版面、分隔線、橫放、交易、回測、表格縮放、左右滑、按住排序、新增股票、自動更新；貝貝版的禮物頁、開場、Loyalty Check、紀錄分開 |
 
 - 排程的每日更新（程式沒變）不重測，直接更新資料。
+- 每日更新的「鬧鐘」是 Cloudflare 中繼站的定時（台灣 18:45、20:15、22:15，週一～五），GitHub 自己的排程常延遲或漏跑，只當備援。
 - 本機也可以跑：`./run-tests.sh`
 - 測試在 `tests/`（Python、瀏覽器）和 `worker/test/`（中繼站）。

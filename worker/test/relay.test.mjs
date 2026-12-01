@@ -2,7 +2,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import worker, { Relay } from '../src/index.js';
+import worker, { Relay, dispatchDaily } from '../src/index.js';
 
 const KEY = 'k';
 let relay, dispatches, ghStatus, clock;
@@ -132,4 +132,18 @@ test('CORS 預檢', async () => {
   const r = await worker.fetch(new Request('https://relay.test/add', { method: 'OPTIONS' }), {});
   assert.equal(r.headers.get('Access-Control-Allow-Origin'), '*');
   assert.match(r.headers.get('Access-Control-Allow-Headers'), /X-Key/);
+});
+
+test('定時：叫 GitHub 跑每日更新（build.yml）', async () => {
+  const urls = [];
+  globalThis.fetch = async (url, opt) => { urls.push(String(url)); assert.equal(opt.headers.Authorization, 'Bearer gh'); return new Response(null, { status: 204 }); };
+  const waits = [];
+  await worker.scheduled({ cron: '45 10 * * 1-5' }, { GH_TOKEN: 'gh', GH_REPO: 'me/stock', DAILY_WORKFLOW: 'build.yml' }, { waitUntil: p => waits.push(p) });
+  await Promise.all(waits);
+  assert.deepEqual(urls, ['https://api.github.com/repos/me/stock/actions/workflows/build.yml/dispatches']);
+});
+
+test('定時：GitHub 拒絕時要報錯（Cloudflare 會記在紀錄裡）', async () => {
+  globalThis.fetch = async () => new Response('bad', { status: 401 });
+  await assert.rejects(dispatchDaily({ GH_TOKEN: 'x', GH_REPO: 'me/stock' }), /401/);
 });
