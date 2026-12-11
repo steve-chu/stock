@@ -13,7 +13,7 @@ on:
 jobs:
   python:
     name: 分析與建置（電腦版 API、每日建置、手機新增、持股計算）
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -32,7 +32,7 @@ jobs:
 
   relay:
     name: 中繼站（Cloudflare Worker）
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -43,7 +43,7 @@ jobs:
 
   e2e:
     name: 手機畫面（iPhone 尺寸，Chromium＋WebKit/Safari）
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5

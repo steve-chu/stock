@@ -29,7 +29,7 @@ jobs:
   build:
     needs: test
     if: ${{ !cancelled() && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
@@ -75,7 +75,7 @@ jobs:
     needs: build
     # 排程更新時測試是「跳過」，GitHub 預設會連發佈一起跳過，所以要明講：建置成功就發佈
     if: ${{ !cancelled() && needs.build.result == 'success' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
